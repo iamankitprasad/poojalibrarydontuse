@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pooja Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, devout, calm — a prayer book for a mother, nothing fussy
+   IDEA: a temple prayer book — a lamp-lit cover, then big clear pages
+   PICTURE: a glowing brass diya under a marigold garland on vermilion
+   COLOUR and TYPE: vermilion + deep maroon, marigold accent; Mukta for UI, Tiro Devanagari for verses
+   LAYOUT: one column, big tap targets, sticky reading bar with A−/A+ and script picker */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a0b08);--ink:light-dark(#2a1410,#f6e9dc);--muted:light-dark(#6b4a3d,#cdb2a1);--panel:light-dark(#fff3df,#2a1511);--line:light-dark(#ecd6b8,#4a2a22);--red:#b3261e;--maroon:#5a0f0f;--gold:#f2a50c;--fs:26px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 Mukta,"Noto Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,.btn{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--panel);padding:8px 16px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cover{background:linear-gradient(170deg,var(--red),var(--maroon));color:#fff6e6;padding:0 max(5vw,16px) 28px;position:relative;overflow:hidden}
+.garland{display:block;width:calc(100% + 10vw);margin:0 -5vw;height:34px}
+.coverin{max-width:900px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:16px;align-items:center}
+.cover h1{font:800 clamp(34px,7vw,52px)/1.05 Mukta,sans-serif;margin:10px 0 6px;text-wrap:balance}
+.cover p{margin:0;font-size:19px;opacity:.92}
+.diya{width:170px;height:170px}
+.flame{transform-origin:85px 92px;animation:flick 2.4s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1,1)}50%{transform:scale(.94,1.06)}}
+@media(prefers-reduced-motion:reduce){.flame{animation:none}}
+main{max-width:900px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+.search{width:100%;min-height:58px;font-size:20px;border:2px solid var(--line);border-radius:16px;padding:10px 16px;background:var(--bg)}
+h2{font:800 26px/1.15 Mukta,sans-serif;margin:30px 0 12px;color:light-dark(var(--maroon),#ffcf86)}
+.list{display:grid;gap:12px}
+.card{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;background:var(--panel);border:2px solid var(--line);text-decoration:none;min-height:84px}
+.card .dot{flex:none;width:16px;height:16px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px light-dark(#fde3b0,#5a3a10)}
+.card b{display:block;font-size:23px;line-height:1.2}
+.card span{color:var(--muted);font-size:17px}
+.card .go{margin-left:auto;font-size:30px;color:var(--red)}
+.bar{position:sticky;top:0;z-index:5;background:light-dark(#fffaf1,#221009);border-bottom:2px solid var(--line);padding:8px max(3vw,10px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .back{background:var(--red);color:#fff;border-color:var(--red)}
+.bar .sp{flex:1}
+.bar select{max-width:200px}
+.rd h1{font:800 clamp(30px,6vw,44px)/1.1 Mukta,sans-serif;margin:18px 0 4px;color:light-dark(var(--maroon),#ffcf86);text-wrap:balance}
+.rd .sub{color:var(--muted);margin:0 0 14px;font-size:18px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}
+.links .btn{flex:1 1 220px}
+.links .yt{background:var(--red);color:#fff;border-color:var(--red)}
+.verse{font-family:"Tiro Devanagari Sanskrit","Noto Serif",serif;font-size:var(--fs);line-height:1.75;padding:16px 18px;margin:0 0 12px;border-radius:16px;background:var(--panel);border-left:6px solid var(--gold);overflow-wrap:anywhere;white-space:pre-line}
+.vh{font-size:calc(var(--fs)*.8);font-weight:800;color:var(--red);margin:22px 0 10px;text-align:center}
+.note{background:light-dark(#fff8e7,#2c1a0c);border:2px dashed var(--gold);border-radius:16px;padding:14px 16px;margin:14px 0;font-size:18px}
+textarea{width:100%;min-height:200px;font-size:18px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}
+input.f{width:100%;min-height:54px;font-size:18px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.next{margin-top:24px;width:100%;font-size:21px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
+.tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:16px 12px 18px;border-radius:20px;background:var(--panel);border:2px solid var(--line);text-decoration:none}
+.tile .ts{width:96px;height:96px;margin-bottom:6px;filter:drop-shadow(0 3px 4px rgba(60,10,0,.25))}
+.tile b{font-size:21px;line-height:1.2}
+.skt{font-family:"Tiro Devanagari Sanskrit",serif;font-size:19px;color:light-dark(var(--maroon),#ffcf86)}
+.skt.big{font-size:26px;margin:2px 0}
+.need{font-size:14px;color:var(--muted);border:1px dashed var(--line);border-radius:99px;padding:1px 10px;margin-top:4px}
+.head{display:flex;gap:18px;align-items:center;margin-top:16px}
+.head .hs{flex:none;width:120px;height:120px}
+.head h1{margin:0}
+.links .ft{background:light-dark(#fde3b0,#5a3a10);border-color:var(--gold)}
+.note.big{font-size:20px}
+details.edit{margin-top:22px;border:2px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--panel)}
+details.edit summary{font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.hint{color:var(--muted);font-size:17px}
+.lab{display:block;font-weight:600;margin:4px 0}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile .ts{width:78px;height:78px}.tile b{font-size:19px}.head .hs{width:84px;height:84px}}
+.tip{color:var(--muted);font-size:17px;margin-top:28px}
+.ok{color:light-dark(#1d6b2c,#8fe0a0);font-weight:600}
+@media(max-width:600px){.coverin{grid-template-columns:minmax(0,1fr) 110px}.diya{width:110px;height:110px}.bar select{max-width:none;flex:1 1 100%}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const MOM=[
+{id:'kalabhairava-ashtakam',en:'Kalabhairava Ashtakam',hi:'कालभैरवाष्टकम्',about:'Shiva as Kala Bhairava, protector of Kashi',full:true,link:'https://greenmesg.org/stotras/shiva/kalabhairava_ashtakam.php',q:'Kalabhairava Ashtakam',text:`देवराजसेव्यमानपावनांघ्रिपङ्कजं
+व्यालयज्ञसूत्रमिन्दुशेखरं कृपाकरम् ।
+नारदादियोगिवृन्दवन्दितं दिगंबरं
+काशिकापुराधिनाथकालभैरवं भजे ॥१॥
+
+भानुकोटिभास्वरं भवाब्धितारकं परं
+नीलकण्ठमीप्सितार्थदायकं त्रिलोचनम् ।
+कालकालमंबुजाक्षमक्षशूलमक्षरं
+काशिकापुराधिनाथकालभैरवं भजे ॥२॥
+
+शूलटङ्कपाशदण्डपाणिमादिकारणं
+श्यामकायमादिदेवमक्षरं निरामयम् ।
+भीमविक्रमं प्रभुं विचित्रताण्डवप्रियं
+काशिकापुराधिनाथकालभैरवं भजे ॥३॥
+
+भुक्तिमुक्तिदायकं प्रशस्तचारुविग्रहं
+भक्तवत्सलं स्थितं समस्तलोकविग्रहम् ।
+विनिक्वणन्मनोज्ञहेमकिङ्किणीलसत्कटिं
+काशिकापुराधिनाथकालभैरवं भजे ॥४॥
+
+धर्मसेतुपालकं त्वधर्ममार्गनाशकं
+कर्मपाशमोचकं सुशर्मदायकं विभुम् ।
+स्वर्णवर्णशेषपाशशोभिताङ्गमण्डलं
+काशिकापुराधिनाथकालभैरवं भजे ॥५॥
+
+रत्नपादुकाप्रभाभिरामपादयुग्मकं
+नित्यमद्वितीयमिष्टदैवतं निरंजनम् ।
+मृत्युदर्पनाशनं करालदंष्ट्रमोक्षणं
+काशिकापुराधिनाथकालभैरवं भजे ॥६॥
+
+अट्टहासभिन्नपद्मजाण्डकोशसंततिं
+दृष्टिपातनष्टपापजालमुग्रशासनम् ।
+अष्टसिद्धिदायकं कपालमालिकाधरं
+काशिकापुराधिनाथकालभैरवं भजे ॥७॥
+
+भूतसंघनायकं विशालकीर्तिदायकं
+काशिवासलोकपुण्यपापशोधकं विभुम् ।
+नीतिमार्गकोविदं पुरातनं जगत्पतिं
+काशिकापुराधिनाथकालभैरवं भजे ॥८॥
+
+## फलश्रुति
+
+कालभैरवाष्टकं पठंति ये मनोहरं
+ज्ञानमुक्तिसाधनं विचित्रपुण्यवर्धनम् ।
+शोकमोहदैन्यलोभकोपतापनाशनं
+प्रयान्ति कालभैरवांघ्रिसन्निधिं नरा ध्रुवम् ॥९॥`},
+{id:'devi-kavacham',en:'Devi Kavacham',hi:'देवी कवचम्',about:'Durga Saptashati — the protective armour of the Devi',full:false,link:'https://www.drikpanchang.com/lyrics/durga-saptashati/patha-vidhi/devi-kavacham/durga-saptashati-devi-kavacham.html',q:'Devi Kavacham Durga Saptashati',text:''},
+{id:'durga-chalisa',en:'Durga Chalisa',hi:'श्री दुर्गा चालीसा',about:'Forty verses in praise of Maa Durga',full:false,hindi:true,link:'https://hindi.webdunia.com/aarti-chalisa/sri-durga-chalisa-117092100066_1.html',q:'Durga Chalisa',text:''},
+{id:'dakshinamurthy-stotram',en:'Dakshinamurthy Stotram',hi:'दक्षिणामूर्ति स्तोत्रम्',about:'Adi Shankaracharya — Shiva as the silent Guru',full:true,link:'https://greenmesg.org/stotras/shiva/dakshinamurthy_stotram.php',q:'Dakshinamurthy Stotram',text:`## ध्यानम्
+
+मौनव्याख्या प्रकटित परब्रह्मतत्त्वं युवानं
+वर्षिष्ठांते वसद् ऋषिगणैः आवृतं ब्रह्मनिष्ठैः ।
+आचार्येन्द्रं करकलित चिन्मुद्रमानंदमूर्तिं
+स्वात्मारामं मुदितवदनं दक्षिणामूर्तिमीडे ॥१॥
+
+वटविटपिसमीपेभूमिभागे निषण्णं
+सकलमुनिजनानां ज्ञानदातारमारात् ।
+त्रिभुवनगुरुमीशं दक्षिणामूर्तिदेवं
+जननमरणदुःखच्छेद दक्षं नमामि ॥२॥
+
+चित्रं वटतरोर्मूले वृद्धाः शिष्या गुरुर्युवा ।
+गुरोस्तु मौनं व्याख्यानं शिष्यास्तुच्छिन्नसंशयाः ॥३॥
+
+निधये सर्वविद्यानां भिषजे भवरोगिणाम् ।
+गुरवे सर्वलोकानां दक्षिणामूर्तये नमः ॥४॥
+
+ॐ नमः प्रणवार्थाय शुद्धज्ञानैकमूर्तये ।
+निर्मलाय प्रशान्ताय दक्षिणामूर्तये नमः ॥५॥
+
+चिद्घनाय महेशाय वटमूलनिवासिने ।
+सच्चिदानन्दरूपाय दक्षिणामूर्तये नमः ॥६॥
+
+ईश्वरो गुरुरात्मेति मूर्तिभेदविभागिने ।
+व्योमवद् व्याप्तदेहाय दक्षिणामूर्तये नमः ॥७॥
+
+## स्तोत्रम्
+
+विश्वं दर्पणदृश्यमाननगरीतुल्यं निजान्तर्गतं
+पश्यन्नात्मनि मायया बहिरिवोद्भूतं यथा निद्रया ।
+यः साक्षात्कुरुते प्रबोधसमये स्वात्मानमेवाद्वयं
+तस्मै श्रीगुरुमूर्तये नम इदं श्रीदक्षिणामूर्तये ॥१॥
+
+बीजस्याऽन्तरिवाङ्कुरो जगदिदं प्राङ्गनिर्विकल्पं पुनः
+मायाकल्पितदेशकालकलना वैचित्र्यचित्रीकृतम् ।
+मायावीव विजृम्भयत्यपि महायोगीव यः स्वेच्छया
+तस्मै श्रीगुरुमूर्तये नम इदं श्रीदक्षिणामूर्तये ॥२॥
+
+यस्यैव स्फुरणं सदात्मकमसत्कल्पार्थकं भासते
+साक्षात्तत्त्वमसीति वेदवचसा यो बोधयत्याश्रितान् ।
+यत्साक्षात्करणाद्भवेन्न पुनरावृत्तिर्भवाम्भोनिधौ
+तस्मै श्रीगुरुमूर्तये नम इदं श्रीदक्षिणामूर्तये ॥३॥
+
+नानाच्छिद्रघटोदरस्थितमहादीपप्रभा भास्वरं
+ज्ञानं यस्य तु चक्षुरादिकरणद्वारा वहिः स्पन्दते ।
+जानामीति तमेव भान्तमनुभात्येतत्समस्तं जगत्
+तस्मै श्रीगुरुमूर्तये नम इदं श्रीदक्षिणामूर्तये ॥४॥
+
+देहं प्राणमपीन्द्रियाण्यपि चलां बुद्धिं च शून्यं विदुः
+स्त्रीबालान्धजडोपमास्त्वहमिति भ्रान्ता भृशं वादिनः ।
+मायाशक्तिविलासकल्पितमहाव्यामोहसंहारिणे
+तस्मै श्रीगुरुमूर्तये नम इदं श्रीदक्षिणामूर्तये ॥५॥
+
+राहुग्रस्तदिवाकरेन्दुसदृशो मायासमाच्छादनात्
+सन्मात्रः करणोपसंहरणतो योऽभूत्सुषुप्तः पुमान् ।
+प्रागस्वाप्समिति प्रबोधसमये यः प्रत्यभिज्ञायते
+तस्मै श्रीगुरुमूर्तये नम इदं श्रीदक्षिणामूर्तये ॥६॥
+
+बाल्यादिष्वपि जाग्रदादिषु तथा सर्वास्ववस्थास्वपि
+व्यावृत्तास्वनुवर्तमानमहमित्यन्तः स्फुरन्तं सदा ।
+स्वात्मानं प्रकटीकरोति भजतां यो मुद्रयाभद्रया
+तस्मै श्रीगुरुमूर्तये नम इदं श्रीदक्षिणामूर्तये ॥७॥
+
+विश्वं पश्यति कार्यकारणतया स्वस्वामिसम्बन्धतः
+शिष्याचार्यतया तथैव पितृपुत्राद्यात्मना भेदतः ।
+स्वप्ने जाग्रति वा य एष पुरुषो मायापरिभ्रामितः
+तस्मै श्रीगुरुमूर्तये नम इदं श्रीदक्षिणामूर्तये ॥८॥
+
+भूरम्भांस्यनलोऽनिलोऽम्बरमहर्नाथो हिमांशु पुमान्
+इत्याभाति चराचरात्मकमिदं यस्यैव मूर्त्यष्टकम् ।
+नान्यत् किञ्चन विद्यते विमृशतां यस्मात्परस्माद्विभोः
+तस्मै श्रीगुरुमूर्तये नम इदं श्रीदक्षिणामूर्तये ॥९॥
+
+सर्वात्मत्वमिति स्फुटीकृतमिदं यस्मादमुष्मिन् स्तवे
+तेनास्य श्रवणात्तदर्थमननाद्ध्यानाच्च संकीर्तनात् ।
+सर्वात्मत्वमहाविभूतिसहितं स्यादीश्वरत्वं स्वतः
+सिद्ध्येत्तत्पुनरष्टधा परिणतं चैश्वर्यमव्याहतम् ॥१०॥`},
+{id:'shani-chalisa',en:'Shani Chalisa',hi:'श्री शनि चालीसा',about:'Prayer to Shani Dev for his compassion',full:false,hindi:true,link:'https://vignanam.org/nepali/shani-chalisa.html',q:'Shani Chalisa',text:''},
+{id:'vishnu-sahasranamam',en:'Vishnu Sahasranamam',hi:'श्री विष्णु सहस्रनाम',about:'The thousand names of Lord Vishnu (Mahabharata)',full:false,link:'https://www.aanmeegam.in/slogas/vishnu-sahasranamam-lyrics-sanskrit/',q:'Vishnu Sahasranamam',text:''}
+];
+const DAILY=[
+{id:'ganesh-vakratunda',en:'Ganesh Mantra',hi:'वक्रतुण्ड महाकाय',about:'Said first, before any pooja',full:true,q:'Vakratunda Mahakaya mantra',text:`वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ ।
+निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥`},
+{id:'gayatri-mantra',en:'Gayatri Mantra',hi:'गायत्री मन्त्र',about:'Rig Veda — prayer to the light of the Sun',full:true,q:'Gayatri Mantra',text:`ॐ भूर्भुवः स्वः
+तत्सवितुर्वरेण्यं
+भर्गो देवस्य धीमहि
+धियो यो नः प्रचोदयात् ॥`},
+{id:'mahamrityunjaya',en:'Mahamrityunjaya Mantra',hi:'महामृत्युंजय मन्त्र',about:'Prayer to Shiva for health and long life',full:true,q:'Mahamrityunjaya Mantra',text:`ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम् ।
+उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात् ॥`},
+{id:'karpur-gauram',en:'Karpur Gauram & Om Namah Shivaya',hi:'कर्पूरगौरं',about:'Shiva stuti, sung after aarti',full:true,q:'Karpur Gauram',text:`कर्पूरगौरं करुणावतारं
+संसारसारं भुजगेन्द्रहारम् ।
+सदा वसन्तं हृदयारविन्दे
+भवं भवानीसहितं नमामि ॥
+
+ॐ नमः शिवाय ॥`},
+{id:'hanuman-chalisa',en:'Hanuman Chalisa',hi:'श्री हनुमान चालीसा',about:'Goswami Tulsidas — forty verses to Hanuman ji',full:true,hindi:true,q:'Hanuman Chalisa',text:`## दोहा
+
+श्रीगुरु चरन सरोज रज, निज मनु मुकुरु सुधारि ।
+बरनउँ रघुबर बिमल जसु, जो दायकु फल चारि ॥
+
+बुद्धिहीन तनु जानिके, सुमिरौं पवन-कुमार ।
+बल बुधि बिद्या देहु मोहिं, हरहु कलेस बिकार ॥
+
+## चौपाई
+
+जय हनुमान ज्ञान गुन सागर ।
+जय कपीस तिहुँ लोक उजागर ॥१॥
+
+राम दूत अतुलित बल धामा ।
+अंजनि-पुत्र पवनसुत नामा ॥२॥
+
+महाबीर बिक्रम बजरंगी ।
+कुमति निवार सुमति के संगी ॥३॥
+
+कंचन बरन बिराज सुबेसा ।
+कानन कुंडल कुंचित केसा ॥४॥
+
+हाथ बज्र औ ध्वजा बिराजै ।
+काँधे मूँज जनेऊ साजै ॥५॥
+
+संकर सुवन केसरीनंदन ।
+तेज प्रताप महा जग बंदन ॥६॥
+
+बिद्यावान गुनी अति चातुर ।
+राम काज करिबे को आतुर ॥७॥
+
+प्रभु चरित्र सुनिबे को रसिया ।
+राम लखन सीता मन बसिया ॥८॥
+
+सूक्ष्म रूप धरि सियहिं दिखावा ।
+बिकट रूप धरि लंक जरावा ॥९॥
+
+भीम रूप धरि असुर सँहारे ।
+रामचंद्र के काज सँवारे ॥१०॥
+
+लाय सजीवन लखन जियाये ।
+श्रीरघुबीर हरषि उर लाये ॥११॥
+
+रघुपति कीन्ही बहुत बड़ाई ।
+तुम मम प्रिय भरतहि सम भाई ॥१२॥
+
+सहस बदन तुम्हरो जस गावैं ।
+अस कहि श्रीपति कंठ लगावैं ॥१३॥
+
+सनकादिक ब्रह्मादि मुनीसा ।
+नारद सारद सहित अहीसा ॥१४॥
+
+जम कुबेर दिगपाल जहाँ ते ।
+कबि कोबिद कहि सके कहाँ ते ॥१५॥
+
+तुम उपकार सुग्रीवहिं कीन्हा ।
+राम मिलाय राज पद दीन्हा ॥१६॥
+
+तुम्हरो मंत्र बिभीषन माना ।
+लंकेस्वर भए सब जग जाना ॥१७॥
+
+जुग सहस्र जोजन पर भानू ।
+लील्यो ताहि मधुर फल जानू ॥१८॥
+
+प्रभु मुद्रिका मेलि मुख माहीं ।
+जलधि लाँघि गये अचरज नाहीं ॥१९॥
+
+दुर्गम काज जगत के जेते ।
+सुगम अनुग्रह तुम्हरे तेते ॥२०॥
+
+राम दुआरे तुम रखवारे ।
+होत न आज्ञा बिनु पैसारे ॥२१॥
+
+सब सुख लहै तुम्हारी सरना ।
+तुम रच्छक काहू को डर ना ॥२२॥
+
+आपन तेज सम्हारो आपै ।
+तीनों लोक हाँक तें काँपै ॥२३॥
+
+भूत पिसाच निकट नहिं आवै ।
+महाबीर जब नाम सुनावै ॥२४॥
+
+नासै रोग हरै सब पीरा ।
+जपत निरंतर हनुमत बीरा ॥२५॥
+
+संकट तें हनुमान छुड़ावै ।
+मन क्रम बचन ध्यान जो लावै ॥२६॥
+
+सब पर राम तपस्वी राजा ।
+तिन के काज सकल तुम साजा ॥२७॥
+
+और मनोरथ जो कोई लावै ।
+सोइ अमित जीवन फल पावै ॥२८॥
+
+चारों जुग परताप तुम्हारा ।
+है परसिद्ध जगत उजियारा ॥२९॥
+
+साधु संत के तुम रखवारे ।
+असुर निकंदन राम दुलारे ॥३०॥
+
+अष्ट सिद्धि नौ निधि के दाता ।
+अस बर दीन जानकी माता ॥३१॥
+
+राम रसायन तुम्हरे पासा ।
+सदा रहो रघुपति के दासा ॥३२॥
+
+तुम्हरे भजन राम को पावै ।
+जनम जनम के दुख बिसरावै ॥३३॥
+
+अंत काल रघुबर पुर जाई ।
+जहाँ जन्म हरि-भक्त कहाई ॥३४॥
+
+और देवता चित्त न धरई ।
+हनुमत सेइ सर्ब सुख करई ॥३५॥
+
+संकट कटै मिटै सब पीरा ।
+जो सुमिरै हनुमत बलबीरा ॥३६॥
+
+जै जै जै हनुमान गोसाईं ।
+कृपा करहु गुरुदेव की नाईं ॥३७॥
+
+जो सत बार पाठ कर कोई ।
+छूटहि बंदि महा सुख होई ॥३८॥
+
+जो यह पढ़ै हनुमान चालीसा ।
+होय सिद्धि साखी गौरीसा ॥३९॥
+
+तुलसीदास सदा हरि चेरा ।
+कीजै नाथ हृदय महँ डेरा ॥४०॥
+
+## दोहा
+
+पवन तनय संकट हरन, मंगल मूरति रूप ।
+राम लखन सीता सहित, हृदय बसहु सुर भूप ॥`},
+{id:'shantakaram',en:'Vishnu Dhyana — Shantakaram',hi:'शान्ताकारं भुजगशयनं',about:'Meditation verse on Lord Vishnu',full:true,q:'Shantakaram Bhujagashayanam',text:`शान्ताकारं भुजगशयनं पद्मनाभं सुरेशं
+विश्वाधारं गगनसदृशं मेघवर्णं शुभाङ्गम् ।
+लक्ष्मीकान्तं कमलनयनं योगिभिर्ध्यानगम्यं
+वन्दे विष्णुं भवभयहरं सर्वलोकैकनाथम् ॥`},
+{id:'devi-stuti',en:'Devi Stuti — Ya Devi',hi:'या देवी सर्वभूतेषु',about:'From the Durga Saptashati',full:true,q:'Ya Devi Sarvabhuteshu',text:`या देवी सर्वभूतेषु शक्तिरूपेण संस्थिता ।
+नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः ॥
+
+या देवी सर्वभूतेषु मातृरूपेण संस्थिता ।
+नमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः ॥
+
+सर्वमङ्गलमाङ्गल्ये शिवे सर्वार्थसाधिके ।
+शरण्ये त्र्यम्बके गौरि नारायणि नमोऽस्तु ते ॥`},
+{id:'saraswati-vandana',en:'Saraswati Vandana',hi:'या कुन्देन्दु',about:'Prayer to Maa Saraswati',full:true,q:'Ya Kundendu Tushara Saraswati vandana',text:`या कुन्देन्दुतुषारहारधवला या शुभ्रवस्त्रावृता
+या वीणावरदण्डमण्डितकरा या श्वेतपद्मासना ।
+या ब्रह्माच्युतशङ्करप्रभृतिभिर्देवैः सदा वन्दिता
+सा मां पातु सरस्वती भगवती निःशेषजाड्यापहा ॥`},
+{id:'guru-mantra',en:'Guru Mantra',hi:'गुरुर्ब्रह्मा',about:'Salutation to the Guru',full:true,q:'Gurur Brahma Gurur Vishnu',text:`गुरुर्ब्रह्मा गुरुर्विष्णुः गुरुर्देवो महेश्वरः ।
+गुरुः साक्षात् परब्रह्म तस्मै श्रीगुरवे नमः ॥`},
+{id:'om-jai-jagdish',en:'Aarti — Om Jai Jagdish Hare',hi:'ॐ जय जगदीश हरे',about:'The everyday evening aarti',full:true,hindi:true,q:'Om Jai Jagdish Hare aarti',text:`ॐ जय जगदीश हरे, स्वामी जय जगदीश हरे ।
+भक्त जनों के संकट, दास जनों के संकट, क्षण में दूर करे ॥
+
+जो ध्यावे फल पावे, दुःख बिनसे मन का, स्वामी दुःख बिनसे मन का ।
+सुख सम्पति घर आवे, कष्ट मिटे तन का ॥
+
+मात पिता तुम मेरे, शरण गहूँ मैं किसकी, स्वामी शरण गहूँ मैं किसकी ।
+तुम बिन और न दूजा, आस करूँ मैं जिसकी ॥
+
+तुम पूरण परमात्मा, तुम अन्तर्यामी, स्वामी तुम अन्तर्यामी ।
+पारब्रह्म परमेश्वर, तुम सब के स्वामी ॥
+
+तुम करुणा के सागर, तुम पालनकर्ता, स्वामी तुम पालनकर्ता ।
+मैं सेवक तुम स्वामी, कृपा करो भर्ता ॥
+
+तुम हो एक अगोचर, सबके प्राणपति, स्वामी सबके प्राणपति ।
+किस विध मिलूँ दयामय, तुमको मैं कुमति ॥
+
+दीनबन्धु दुखहर्ता, ठाकुर तुम मेरे, स्वामी रक्षक तुम मेरे ।
+अपने हाथ उठाओ, अपने शरण लगाओ, द्वार पड़ा तेरे ॥
+
+विषय विकार मिटाओ, पाप हरो देवा, स्वामी पाप हरो देवा ।
+श्रद्धा भक्ति बढ़ाओ, सन्तन की सेवा ॥
+
+ॐ जय जगदीश हरे ॥`},
+{id:'shanti-mantras',en:'Shanti Mantras',hi:'शान्ति मन्त्र',about:'Peace prayers to close the pooja',full:true,q:'Shanti mantra Sarve bhavantu sukhinah',text:`सर्वे भवन्तु सुखिनः सर्वे सन्तु निरामयाः ।
+सर्वे भद्राणि पश्यन्तु मा कश्चिद्दुःखभाग्भवेत् ॥
+
+असतो मा सद्गमय ।
+तमसो मा ज्योतिर्गमय ।
+मृत्योर्मा अमृतं गमय ॥
+
+ॐ पूर्णमदः पूर्णमिदं पूर्णात्पूर्णमुदच्यते ।
+पूर्णस्य पूर्णमादाय पूर्णमेवावशिष्यते ॥
+
+ॐ शान्तिः शान्तिः शान्तिः ॥`}
+];
+
+const LANGS=[['deva','देवनागरी (हिन्दी / संस्कृत / मराठी)'],['roman','English letters'],['knda','ಕನ್ನಡ Kannada'],['telu','తెలుగు Telugu'],['taml','தமிழ் Tamil'],['mlym','മലയാളം Malayalam'],['gujr','ગુજરાતી Gujarati'],['beng','বাংলা Bengali'],['orya','ଓଡ଼ିଆ Odia'],['guru','ਪੰਜਾਬੀ Punjabi']];
+const BASE={beng:0x980,guru:0xA00,gujr:0xA80,orya:0xB00,taml:0xB80,telu:0xC00,knda:0xC80,mlym:0xD00};
+const FB={'ँ':'ं','ॐ':'ओं','ऽ':'','़':'','व':'ब','ऋ':'रि','ृ':'्रि','ष':'श','ळ':'ल'};
+const TA={'ख':'क','ग':'क','घ':'क','छ':'च','झ':'ज','ठ':'ट','ड':'ट','ढ':'ट','थ':'त','द':'त','ध':'त','फ':'प','ब':'प','भ':'प','ऋ':'रु','ृ':'्रु','ं':'म्','ँ':'म्'};
+function mapc(ch,b,d){
+  const c=ch.codePointAt(0);
+  if(c<0x900||c>0x97F||c===0x964||c===0x965)return ch;
+  if(b===0xB80&&TA[ch]!==undefined&&d<3)return [...TA[ch]].map(x=>mapc(x,b,d+1)).join('');
+  const t=String.fromCodePoint(c-0x900+b);
+  if(!/\p{Cn}/u.test(t))return t;
+  const f=FB[ch];
+  if(f===undefined||d>2)return ch;
+  return [...f].map(x=>mapc(x,b,d+1)).join('');
+}
+const indic=(s,b)=>[...s.normalize('NFD')].map(ch=>mapc(ch,b,0)).join('');
+const V={'अ':'a','आ':'aa','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ऋ':'ri','ए':'e','ऐ':'ai','ओ':'o','औ':'au'};
+const M={'ा':'aa','ि':'i','ी':'ee','ु':'u','ू':'oo','ृ':'ri','े':'e','ै':'ai','ो':'o','ौ':'au','ॅ':'e','ॉ':'o'};
+const C={'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'n','च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'n','ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'ph','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','व':'v','श':'sh','ष':'sh','स':'s','ह':'h','ळ':'l'};
+const NK={'ड':'r','ढ':'rh','ज':'z','फ':'f','क':'q'};
+const isD=ch=>!!ch&&/[ऀ-ॣ]/.test(ch);
+function roman(s,hindi){
+  const a=[...s.normalize('NFD')];let o='',i=0;
+  while(i<a.length){
+    const ch=a[i];
+    if(C[ch]){
+      let c=C[ch];if(a[i+1]==='़'){c=NK[ch]||c;i++}
+      const n=a[i+1];
+      if(n==='्'){o+=c;i+=2;continue}
+      if(M[n]){o+=c+M[n];i+=2;continue}
+      const drop=hindi&&!isD(n)&&/[a-z]$/.test(o);
+      o+=c+(drop?'':'a');i++;continue}
+    if(V[ch]){o+=V[ch];i++;continue}
+    if(ch==='ं'||ch==='ँ'){o+=(!hindi&&!isD(a[i+1]))?'m':'n';i++;continue}
+    if(ch==='ः'){o+='h';i++;continue}
+    if(ch==='ऽ'){o+="'";i++;continue}
+    if(ch==='ॐ'){o+='Om';i++;continue}
+    if(ch==='॥'){o+='||';i++;continue}
+    if(ch==='।'){o+='|';i++;continue}
+    const cp=ch.codePointAt(0);
+    if(cp>=0x966&&cp<=0x96F){o+=String(cp-0x966);i++;continue}
+    o+=ch;i++}
+  return o.replace(/(^|\n|\s\s)([a-z])/g,(m,p,l)=>p+l.toUpperCase());
+}
+const conv=(s,lang,hindi)=>lang==='deva'?s:lang==='roman'?roman(s,hindi):indic(s,BASE[lang]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const del=k=>{try{localStorage.removeItem(k)}catch(e){}};
+let lang=get('pl_lang','deva'),fs=+get('pl_fs',26);
+document.documentElement.style.setProperty('--fs',fs+'px');
+const SYMOF={'kalabhairava-ashtakam':'shiva','devi-kavacham':'devi','durga-chalisa':'devi','dakshinamurthy-stotram':'guru','shani-chalisa':'shani','vishnu-sahasranamam':'vishnu','ganesh-vakratunda':'ganesh','gayatri-mantra':'surya','mahamrityunjaya':'shiva','karpur-gauram':'shiva','hanuman-chalisa':'hanuman','shantakaram':'vishnu','devi-stuti':'devi','saraswati-vandana':'saraswati','guru-mantra':'guru','om-jai-jagdish':'vishnu','shanti-mantras':'om'};
+const G='#ffd27a';
+const ring=(n,f)=>Array.from({length:n},(_,k)=>f(k*2*Math.PI/n)).join('');
+const SYMS={
+shiva:['Shiva','#263a6e',`<g stroke="${G}" stroke-width="4.5" fill="none" stroke-linecap="round"><path d="M50 16V86"/><path d="M32 22c0 15 7 22 18 22s18-7 18-22"/></g><path d="M27 24l5-11 5 11zM63 24l5-11 5 11zM45 18l5-11 5 11z" fill="${G}"/><path d="M40 56h20l-10 9zM40 74h20l-10-9z" fill="${G}"/>`],
+devi:['Devi','#b3261e',`<g fill="${G}"><path d="M50 26c9 13 9 29 0 42c-9-13-9-29 0-42z"/><path d="M50 70c-4-15-15-24-28-24c2 15 13 24 28 24z"/><path d="M50 70c4-15 15-24 28-24c-2 15-13 24-28 24z"/></g><path d="M24 76h52" stroke="${G}" stroke-width="4.5" stroke-linecap="round"/><circle cx="50" cy="17" r="5" fill="#fff4d6"/>`],
+vishnu:['Vishnu','#1f4e9c',`<circle cx="50" cy="50" r="25" fill="none" stroke="${G}" stroke-width="5"/><circle cx="50" cy="50" r="7" fill="${G}"/><g stroke="${G}" stroke-width="3">${ring(8,a=>`<line x1="${(50+9*Math.cos(a)).toFixed(1)}" y1="${(50+9*Math.sin(a)).toFixed(1)}" x2="${(50+23*Math.cos(a)).toFixed(1)}" y2="${(50+23*Math.sin(a)).toFixed(1)}"/>`)}</g><g fill="${G}">${ring(12,a=>`<circle cx="${(50+31*Math.cos(a)).toFixed(1)}" cy="${(50+31*Math.sin(a)).toFixed(1)}" r="3"/>`)}</g>`],
+shani:['Shani','#24243a',`<circle cx="50" cy="50" r="17" fill="#8d9be0"/><path d="M36 42a17 17 0 0 1 28 0" fill="none" stroke="#c9d1ff" stroke-width="3" opacity=".7"/><ellipse cx="50" cy="51" rx="34" ry="9" fill="none" stroke="${G}" stroke-width="4.5" transform="rotate(-18 50 50)"/>`],
+ganesh:['Ganesh','#d9681a',`<path d="M50 18c11 17 28 27 28 44a28 15 0 0 1-56 0c0-17 17-27 28-44z" fill="${G}"/><g stroke="#d9681a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M50 26v46M37 42q-5 16 0 31M63 42q5 16 0 31"/></g>`],
+hanuman:['Hanuman','#c2410c',`<circle cx="50" cy="38" r="19" fill="${G}"/><path d="M50 57v28" stroke="${G}" stroke-width="8" stroke-linecap="round"/><path d="M33 38h34M50 21v34" stroke="#c2410c" stroke-width="3"/><circle cx="50" cy="16" r="4" fill="${G}"/>`],
+surya:['Surya','#c77d0a',`<circle cx="50" cy="50" r="16" fill="${G}"/><g stroke="${G}" stroke-width="4" stroke-linecap="round">${ring(12,a=>`<line x1="${(50+22*Math.cos(a)).toFixed(1)}" y1="${(50+22*Math.sin(a)).toFixed(1)}" x2="${(50+34*Math.cos(a)).toFixed(1)}" y2="${(50+34*Math.sin(a)).toFixed(1)}"/>`)}</g>`],
+saraswati:['Saraswati','#1f7a78',`<path d="M30 70L72 28" stroke="${G}" stroke-width="5" stroke-linecap="round"/><path d="M33 64L70 27M36 67L73 30" stroke="#fff4d6" stroke-width="1.2"/><circle cx="31" cy="69" r="14" fill="${G}"/><circle cx="72" cy="28" r="9" fill="${G}"/>`],
+guru:['Guru','#7a3e12',`<path d="M20 32q15-7 30 2v40q-15-9-30-2zM80 32q-15-7-30 2v40q15-9 30-2z" fill="${G}"/><path d="M50 34v40" stroke="#7a3e12" stroke-width="2.5"/><g stroke="#7a3e12" stroke-width="2"><path d="M26 42q10-3 19 1M26 50q10-3 19 1M55 43q9-4 19-1M55 51q9-4 19-1"/></g>`],
+om:['Om','#6b1d5c',`<text x="50" y="69" text-anchor="middle" font-size="52" fill="${G}" font-family="'Tiro Devanagari Sanskrit',serif">ॐ</text>`]
+};
+const symSvg=(k,cls)=>{const s=SYMS[k]||SYMS.om;return `<svg class="${cls}" viewBox="0 0 100 100" role="img" aria-label="${s[0]}"><circle cx="50" cy="50" r="49" fill="${s[1]}"/><circle cx="50" cy="50" r="45" fill="none" stroke="${G}" stroke-width="1.2" opacity=".5"/>${s[2]}</svg>`};
+
+/* shared store: full texts and added prayers */
+let db=null,dbTexts={},dbMine=[],dbState='local';
+const localMine=()=>{try{return JSON.parse(get('pl_mine','[]'))||[]}catch(e){return[]}};
+const mine=()=>{const ids=new Set(dbMine.map(m=>m.id));return [...dbMine,...localMine().filter(m=>!ids.has(m.id))]};
+const all=()=>[...MOM,...mine().map(m=>({...m,custom:true})),...DAILY];
+const textOf=p=>{const d=dbTexts[p.id];if(d&&d.text)return {t:d.text,src:'shared'};const l=get('pl_text_'+p.id,'');if(l)return {t:l,src:'phone'};if(p.text)return {t:p.text,src:'book'};return {t:'',src:''}};
+const app=document.getElementById('app');
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+const busy=()=>{const a=document.activeElement;return a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')};
+
+const garland=`<svg class="garland" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><defs><g id="fl"><circle r="9" fill="#f2a50c"/><circle r="5" fill="#ffd25e"/><circle r="2" fill="#c96a00"/></g></defs><path d="M0 4 Q100 34 200 4 T400 4" fill="none" stroke="#2f7a3a" stroke-width="2"/>${Array.from({length:17},(_,k)=>{const x=k*25,y=4+26*Math.sin(Math.PI*((x%200)/200));return `<use href="#fl" x="${x}" y="${y.toFixed(1)}"/>`}).join('')}</svg>`;
+const diya=`<svg class="diya" viewBox="0 0 170 170" aria-hidden="true"><defs><radialGradient id="glow"><stop offset="0" stop-color="#ffd25e" stop-opacity=".75"/><stop offset="1" stop-color="#ffd25e" stop-opacity="0"/></radialGradient><linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#d98c1a"/><stop offset="1" stop-color="#8a4a08"/></linearGradient><linearGradient id="fire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8452c"/><stop offset=".5" stop-color="#ffb21e"/><stop offset="1" stop-color="#fff1b0"/></linearGradient></defs><circle cx="85" cy="70" r="62" fill="url(#glow)"/><ellipse cx="85" cy="150" rx="52" ry="8" fill="#000" opacity=".25"/><path d="M28 104 Q85 160 142 104 Q130 98 85 100 Q40 98 28 104Z" fill="url(#brass)"/><path d="M28 104 Q85 112 142 104" fill="none" stroke="#fff0c0" stroke-width="2" opacity=".8"/><path d="M118 102 Q140 92 150 98 Q138 108 122 108Z" fill="#c47a12"/><rect x="66" y="132" width="38" height="12" rx="5" fill="#a85d0c"/><g class="flame"><path d="M85 34 C98 58 104 74 96 88 C92 95 78 95 74 88 C66 74 72 58 85 34Z" fill="url(#fire)"/><path d="M85 62 C90 72 91 80 87 86 C85 89 83 89 82 86 C79 80 80 72 85 62Z" fill="#fff8d6"/></g><line x1="85" y1="88" x2="85" y2="100" stroke="#3a2308" stroke-width="3"/></svg>`;
+
+const symOf=p=>p.sym||SYMOF[p.id]||'om';
+function tile(p){const has=!!textOf(p).t;return `<a class="tile" href="#${esc(p.id)}">${symSvg(symOf(p),'ts')}<b>${esc(p.en)}</b><span class="skt">${esc(p.hi||'')}</span>${has?'':'<span class="need">Full text not added yet</span>'}</a>`}
+const match=(f,x)=>!f||(x.en+' '+(x.hi||'')+' '+(SYMS[symOf(x)]||[''])[0]).toLowerCase().includes(f);
+function listHTML(f){
+  const a=MOM.filter(x=>match(f,x)),b=mine().map(x=>({...x,custom:true})).filter(x=>match(f,x)),c=DAILY.filter(x=>match(f,x));
+  let h='';
+  if(a.length)h+=`<h2>Mummy’s prayers</h2><div class="tiles">${a.map(tile).join('')}</div>`;
+  if(b.length)h+=`<h2>Added prayers</h2><div class="tiles">${b.map(tile).join('')}</div>`;
+  if(c.length)h+=`<h2>Daily mantras</h2><div class="tiles">${c.map(tile).join('')}</div>`;
+  return h||'<p class="note">No prayer found with that name.</p>';
+}
+const where=()=>dbState==='shared'?'It will show on every phone that opens this library.':'It is saved on this phone only.';
+function home(){
+  app.innerHTML=`<header class="cover">${garland}<div class="coverin"><div><h1>पूजा पुस्तक<br>Pooja Library</h1><p>Every prayer in one place. Tap a picture to open it.</p></div>${diya}</div></header>
+  <main><input class="search" id="q" type="search" placeholder="Search… (Shiva, Durga, Vishnu)" aria-label="Search prayers">
+  <div id="res">${listHTML('')}</div>
+  <h2>Add a prayer</h2>
+  <div class="note">Add any other prayer: its name, its web link, and its full text if you have it. ${where()}</div>
+  <input class="f" id="nn" placeholder="Name in English" aria-label="Name in English">
+  <input class="f" id="nh" placeholder="Name in Sanskrit / Hindi (optional)" aria-label="Name in Sanskrit">
+  <input class="f" id="nl" type="url" placeholder="Web link starting https:// (optional)" aria-label="Web link">
+  <label class="lab" for="ns">Picture</label><select id="ns" class="f">${Object.entries(SYMS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select>
+  <textarea id="nt" placeholder="Paste the full text here (optional)" aria-label="Prayer text"></textarea>
+  <div class="row"><button id="add">Save this prayer</button><span id="addmsg" class="ok"></span></div>
+  <p class="tip">Tip: in Chrome, tap ⋮ then “Add to Home screen” to keep this library as an icon on the phone.</p></main>`;
+  const q=document.getElementById('q');
+  q.addEventListener('input',()=>{document.getElementById('res').innerHTML=listHTML(q.value.trim().toLowerCase())});
+  document.getElementById('add').onclick=async()=>{
+    const v=id=>document.getElementById(id).value.trim(),msg=document.getElementById('addmsg');
+    if(!v('nn')){msg.textContent='Please type a name first.';return}
+    const it={id:'my-'+Date.now(),en:v('nn').slice(0,120),hi:v('nh').slice(0,120),link:safeUrl(v('nl')),sym:v('ns'),q:v('nn').slice(0,120),text:v('nt'),at:Date.now()};
+    msg.textContent='Saving…';
+    if(await saveMine(it)){location.hash=it.id}else msg.textContent='Could not save. Please try again.';
+  };
+}
+async function saveMine(it){
+  if(db){try{await db.collection('prayers').doc(it.id).set(it);dbMine=[...dbMine.filter(m=>m.id!==it.id),it];return true}catch(e){}}
+  const l=localMine().filter(m=>m.id!==it.id);l.push(it);return put('pl_mine',JSON.stringify(l));
+}
+async function removeMine(id){
+  if(db){try{await db.collection('prayers').doc(id).delete();dbMine=dbMine.filter(m=>m.id!==id)}catch(e){}}
+  put('pl_mine',JSON.stringify(localMine().filter(m=>m.id!==id)));
+}
+async function saveText(p,v){
+  if(p.custom){const it={...mine().find(m=>m.id===p.id),text:v,at:Date.now()};delete it.custom;return (await saveMine(it))?'ok':''}
+  if(db){try{if(v)await db.collection('texts').doc(p.id).set({text:v,at:Date.now()});else await db.collection('texts').doc(p.id).delete();dbTexts={...dbTexts,[p.id]:v?{text:v}:undefined};return 'shared'}catch(e){}}
+  if(v)put('pl_text_'+p.id,v);else del('pl_text_'+p.id);return 'phone';
+}
+function blocks(t,hindi){
+  return t.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>b.startsWith('## ')?`<div class="vh">${esc(conv(b.slice(3),lang,hindi))}</div>`:`<div class="verse">${esc(conv(b,lang,hindi))}</div>`).join('');
+}
+let lock=null;
+function reader(p){
+  const list=all(),i=list.findIndex(x=>x.id===p.id),nx=list[(i+1)%list.length];
+  const {t,src}=textOf(p),link=safeUrl(p.link);
+  const wake='wakeLock' in navigator?`<button id="wk">${lock?'Screen stays on ✓':'Keep screen on'}</button>`:'';
+  app.innerHTML=`<div class="bar"><a class="btn back" href="#all">‹ All prayers</a><span class="sp"></span><button id="sm" aria-label="Smaller text">A−</button><button id="bg" aria-label="Bigger text">A+</button>${wake}<select id="lg" aria-label="Script">${LANGS.map(([k,n])=>`<option value="${k}"${k===lang?' selected':''}>${n}</option>`).join('')}</select></div>
+  <main class="rd"><div class="head">${symSvg(symOf(p),'hs')}<div><h1>${esc(p.en)}</h1><p class="skt big">${esc(p.hi||'')}</p><p class="sub">${esc((SYMS[symOf(p)]||[''])[0])}${p.about?' · '+esc(p.about):''}</p></div></div>
+  <div class="links"><a class="btn yt" href="${esc(yt(p.q||p.en))}" target="_blank" rel="noopener">▶ YouTube</a>${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Saved web page</a>`:''}<a class="btn ft" href="#${esc(p.id)}" id="gotext">Full text ↓</a></div>
+  <section id="fulltext">
+  ${t?blocks(t,p.hindi):`<div class="note big"><b>Full text not added yet.</b><br>Tap “Saved web page” or “YouTube” for now. To add it here: open the saved web page, copy the whole prayer, and paste it in the box below.</div>`}
+  </section>
+  <details class="edit"${t?'':' open'}><summary>${t?'Change the full text':'Add the full text'}</summary>
+  <p class="hint">Paste the prayer here. Leave a blank line between verses. ${p.custom?'':where()}</p>
+  <textarea id="tx" aria-label="Full prayer text">${esc(src==='book'?'':t)}</textarea>
+  <div class="row"><button id="sv">Save full text</button>${src&&src!=='book'&&!p.custom&&p.text?'<button id="cl">Go back to built-in text</button>':''}${p.custom?'<button id="rm">Delete this prayer</button>':''}<span id="msg" class="ok"></span></div></details>
+  <a class="btn next" href="#${esc(nx.id)}">Next: ${esc(nx.en)} ›</a></main>`;
+  const setFs=d=>{fs=Math.max(18,Math.min(48,fs+d));document.documentElement.style.setProperty('--fs',fs+'px');put('pl_fs',fs)};
+  document.getElementById('sm').onclick=()=>setFs(-3);
+  document.getElementById('bg').onclick=()=>setFs(3);
+  document.getElementById('gotext').onclick=e=>{e.preventDefault();document.getElementById('fulltext').scrollIntoView({behavior:'smooth'})};
+  document.getElementById('lg').onchange=e=>{lang=e.target.value;put('pl_lang',lang);const y=window.scrollY;reader(p);window.scrollTo(0,y)};
+  const wk=document.getElementById('wk');
+  if(wk)wk.onclick=async()=>{try{if(lock){await lock.release();lock=null;wk.textContent='Keep screen on'}else{lock=await navigator.wakeLock.request('screen');wk.textContent='Screen stays on ✓';lock.addEventListener('release',()=>{lock=null})}}catch(e){wk.textContent='Not available here'}};
+  const msg=document.getElementById('msg');
+  document.getElementById('sv').onclick=async()=>{const v=document.getElementById('tx').value.trim();msg.textContent='Saving…';const r=await saveText(p,v);if(!r){msg.textContent='Could not save. Please try again.';return}document.activeElement.blur();reader(p);document.getElementById('msg').textContent=r==='phone'?'Saved on this phone ✓':'Saved ✓';document.getElementById('fulltext').scrollIntoView()};
+  const cl=document.getElementById('cl');if(cl)cl.onclick=async()=>{await saveText(p,'');reader(p)};
+  const rm=document.getElementById('rm');
+  if(rm)rm.onclick=async()=>{if(rm.dataset.sure){await removeMine(p.id);location.hash='all'}else{rm.dataset.sure='1';rm.textContent='Tap again to delete'}};
+}
+function route(keep){
+  const id=location.hash.slice(1),p=all().find(x=>x.id===id);
+  if(p){const y=window.scrollY;reader(p);if(keep)window.scrollTo(0,y);else window.scrollTo(0,0)}
+  else{home();if(!keep)window.scrollTo(0,0)}
+}
+window.addEventListener('hashchange',()=>route(false));
+route(false);
+(async()=>{
+  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
+  if(!db)return;
+  dbState='shared';
+  const refresh=()=>{if(!busy())route(true)};
+  db.collection('texts').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const v=d.data();if(v&&typeof v.text==='string')o[d.id]={text:v.text}});dbTexts=o;refresh()},()=>{});
+  db.collection('prayers').onSnapshot(s=>{dbMine=s.docs.map(d=>d.data()).filter(v=>v&&typeof v.en==='string').map(v=>({id:String(v.id),en:String(v.en),hi:String(v.hi||''),link:safeUrl(String(v.link||'')),sym:SYMS[v.sym]?v.sym:'om',q:String(v.q||v.en),text:String(v.text||'')}));refresh()},()=>{});
+})();
+}
+</script>
+</body>
+</html>
